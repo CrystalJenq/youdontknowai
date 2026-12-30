@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>明天就要</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%23E2392A' d='M0 0h8v8H0z'/%3E%3Cpath fill='%23FFFBF0' d='M1 2h2v1H1zM5 2h2v1H5zM2 4h4v3H2z'/%3E%3C/svg%3E">
 <meta property="og:title" content="明天就要">
 <meta property="og:description" content="客戶明天就要，老闆今天就要。digital twin 工程師的 3D 跑酷遊戲。">
 <meta property="og:image" content="https://crystaljenq.github.io/youdontknowai/cover.jpg">
@@ -140,6 +141,15 @@
 </aside>
 <div id="load">正在開啟檔案，請稍候</div>
 
+<script>
+// 沒有 WebGL 就講清楚，不要讓人一直等
+(() => {
+  const el = document.getElementById('load'), say = t => { if (el.isConnected) { el.textContent = t; el.style.whiteSpace = 'normal'; el.style.width = 'min(86vw,520px)'; el.style.textAlign = 'center'; } };
+  let ok = false; try { const g = document.createElement('canvas').getContext('webgl2'); ok = !!g; g?.getExtension('WEBGL_lose_context')?.loseContext(); } catch {}
+  if (!ok) say('這個瀏覽器沒有開啟 3D 功能。請更新 Chrome、Edge 或 Safari，或在瀏覽器設定裡打開「硬體加速」再重新整理。');
+  else setTimeout(() => say('還在載入。如果等很久，請重新整理一次。'), 20000);
+})();
+</script>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>
