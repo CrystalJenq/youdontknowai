@@ -106,19 +106,19 @@ const screw = {
   dispose: close,
 };
 
-/* ================= 第二關：洋紅墨水不足 ================= */
-// 印表機在前方倒退跑，一邊吐紙。沿牆和跑道收集洋紅墨水餵飽它。集滿就印出整區的顏色。
-register('ik', { // 洋紅墨水匣
-  name: '洋紅墨水', needAt: () => null,
+/* ================= 第二關：海軍藍墨水不足 ================= */
+// 印表機在前方倒退跑，一邊吐紙。沿牆和跑道收集海軍藍墨水餵飽它。集滿就印出整區的顏色。
+register('ik', { // 海軍藍墨水匣
+  name: '海軍藍墨水', needAt: () => null,
   make(o) { const w = Math.abs(o.lane) === 9; if (w) o.x = Math.sign(o.lane) * 2.75; o.y = w ? 1.75 : .8; o.pick = true; o.m = mesh(inkG(), MBfix); o.m.position.y = -.42; o.m.scale.setScalar(1.25); o.g.add(o.m); const h = mesh(geo('ikh', () => boxes([[1.0, .1, .1, 0, .55, 0, '#FFFFFF', .9], [1.0, .1, .1, 0, -.55, 0, '#FFFFFF', .9], [.1, 1.0, .1, .55, 0, 0, '#FFFFFF', .9], [.1, 1.0, .1, -.55, 0, 0, '#FFFFFF', .9]])), MBfix, false); o.g.add(h); },
   update(o) { o.g.rotation.y = S.t * 2.6; o.m.position.y = -.42 + Math.sin(S.t * 5 + o.s) * .07; },
   onPick(o) { S.score += 60; addFps(1); snd('ink', 'cof'); printer.feed(o); },
 });
-const inkG = () => model('ink_mag', () => boxes([[.5, .66, .5, 0, .33, 0, '#D1009A', .15], [.3, .16, .3, 0, .74, 0, '#33353E'], [.4, .3, .02, 0, .34, .26, '#FFFFFF']]));
+const inkG = () => model('ink_mag', () => boxes([[.5, .66, .5, 0, .33, 0, '#1F4FD8', .4], [.3, .16, .3, 0, .74, 0, '#33353E'], [.4, .3, .02, 0, .34, .26, '#FFFFFF']]));
 register('pp', { // 吐出來的紙：滑或閃
   name: '一張卡紙', faces: '2（正反兩面）', noSmash: true, needAt: (o, lane) => o.lane === lane ? 'slide' : null,
   make(o) {
-    o.m = mesh(geo('page', () => boxes([[1.5, .04, 1.9, 0, 0, 0, '#FFFFFF', .12], [1.1, .02, .12, 0, .03, -.6, '#D1009A', .2], [1.1, .02, .08, 0, .03, -.3, '#8D8F98'], [1.1, .02, .08, 0, .03, -.1, '#8D8F98'], [.8, .02, .08, -.15, .03, .1, '#8D8F98'], [.5, .02, .4, .3, .03, .55, '#FFBE2E'], [1.5, .1, .05, 0, -.02, .95, '#0077B8', .4]])), MBfix);
+    o.m = mesh(geo('page', () => boxes([[1.5, .04, 1.9, 0, 0, 0, '#FFFFFF', .12], [1.1, .02, .12, 0, .03, -.6, '#1F3F9E', .2], [1.1, .02, .08, 0, .03, -.3, '#8D8F98'], [1.1, .02, .08, 0, .03, -.1, '#8D8F98'], [.8, .02, .08, -.15, .03, .1, '#8D8F98'], [.5, .02, .4, .3, .03, .55, '#FFBE2E'], [1.5, .1, .05, 0, -.02, .95, '#0077B8', .4]])), MBfix);
     o.g.add(o.m); o.x1 = o.x; o.x = 0; o.hw = .74; o.d = .7; o.n = 'pp'; o.kk = 0;
   },
   update(o, dt, ds, idle) { if (!idle) o.s -= 3 * dt; o.kk = Math.min(1, o.kk + dt * 2.8); o.x = lerp(o.x1 * .5, o.x1, ez(o.kk)); o.m.position.y = lerp(1.55, 1.42, o.kk) + Math.sin(S.t * 6 + o.x1) * .06; o.m.rotation.set(.22 + Math.sin(S.t * 5 + o.s) * .08, 0, Math.sin(S.t * 4 + o.x1) * .1); if (ds < -.8) { o.up = (o.up || 0) + dt * 20; o.m.position.y += o.up; } },
@@ -133,24 +133,24 @@ const printer = {
     b.add(mesh(model('printer', () => boxes([[5, 1, 2.6, 0, .5, 0, '#EFE7D3'], [5, .6, 2.6, 0, 2.45, 0, '#EFE7D3'], [.65, 1.2, 2.6, -2.17, 1.6, 0, '#EFE7D3'], [.65, 1.2, 2.6, 2.17, 1.6, 0, '#EFE7D3'], [3.7, 1.15, .2, 0, 1.55, -.8, '#1B2A3A']])), MBfix));
     this.lid = new THREE.Group(); this.lid.position.set(0, 2.75, -1.25); this.lid.add(mesh(model('printer_lid', () => boxes([[5, .3, 2.6, 0, .15, 1.3, '#3D6A9E']])), MBfix)); b.add(this.lid);
     this.tray = mesh(model('printer_tray', () => boxes([[3.6, .2, 1.6, 0, .05, .8, '#BFC6CC']])), MBfix); this.tray.position.set(0, .56, .4); b.add(this.tray);
-    b.scale.setScalar(1.15); this.board = new Board(5.4, 1.2, '#10231F', '#FF5FD0', '#FFE14D'); this.board.set('洋紅墨水不足'); this.board.m.position.set(0, 4.95, 1.5); b.add(this.board.m);
+    b.scale.setScalar(1.15); this.board = new Board(5.4, 1.2, '#10231F', '#5B8CFF', '#FFE14D'); this.board.set('海軍藍墨水不足'); this.board.m.position.set(0, 4.95, 1.5); b.add(this.board.m);
     // 墨水槽：七格，餵一瓶亮一格
-    this.cells = [...Array(NEED_INK)].map((_, i) => { const g = new THREE.Group(); g.position.set((i - (NEED_INK - 1) / 2) * .62, 3.38, .9); g.add(mesh(geo('cellE', () => boxes([[.54, .54, .4, 0, 0, 0, '#33353E'], [.42, .42, .42, 0, 0, 0, '#5B6A80']])), MBfix)); const f = mesh(geo('cellF', () => boxes([[.44, .44, .46, 0, 0, 0, '#FF1FB4', .9]])), MBfix); f.scale.setScalar(.001); g.add(f); b.add(g); return f; });
+    this.cells = [...Array(NEED_INK)].map((_, i) => { const g = new THREE.Group(); g.position.set((i - (NEED_INK - 1) / 2) * .62, 3.38, .9); g.add(mesh(geo('cellE', () => boxes([[.54, .54, .4, 0, 0, 0, '#33353E'], [.42, .42, .42, 0, 0, 0, '#5B6A80']])), MBfix)); const f = mesh(geo('cellF', () => boxes([[.44, .44, .46, 0, 0, 0, '#2F66FF', .9]])), MBfix); f.scale.setScalar(.001); g.add(f); b.add(g); return f; });
     this.paper = mesh(geo('pageF', () => boxes([[3.2, .05, 1.2, 0, 0, .6, '#FFFFFF', .15]])), MBfix); this.paper.position.set(0, 1.5, .8); b.add(this.paper); this.paper.visible = false;
     this.fly = [0, 1, 2, 3].map(() => { const m = mesh(inkG(), MBfix); m.visible = false; root.add(m); return m; });
-    b.position.set(0, 0, -(S.s + this.D)); pop('洋紅墨水不足', 'bad', 0, 4); snd('bossin', 'buzz'); bossSay('印出來，今天就要。', 2);
+    b.position.set(0, 0, -(S.s + this.D)); pop('海軍藍墨水不足', 'bad', 0, 4); snd('bossin', 'buzz'); bossSay('印出來，今天就要。', 2);
   },
   feed(o) {
-    if (this.state !== 'run' || !root) { pop('洋紅', '', o.x, 2.2, -o.s); return; }
+    if (this.state !== 'run' || !root) { pop('海軍藍', '', o.x, 2.2, -o.s); return; }
     this.ink = Math.min(NEED_INK, this.ink + 1); const m = this.fly.find(m => !m.visible) || this.fly[0]; m.visible = true; this.flying.push({ m, k: 0, x: o.x, y: S.y + 1, n: this.ink });
-    pop(`洋紅 ${this.ink}/${NEED_INK}`, 'top'); puff(o.x, S.y + 1, -o.s, ['#FF1FB4', '#fff'], { n: 8, v: 3, up: 4 });
+    pop(`海軍藍 ${this.ink}/${NEED_INK}`, 'top'); puff(o.x, S.y + 1, -o.s, ['#2F66FF', '#fff'], { n: 8, v: 3, up: 4 });
   },
   update(dt) {
     if (!root) return;
     const f = F(), run = S.mode === 'run', b = this.body; this.t += dt; this.board.tick(dt);
     for (let i = this.flying.length - 1; i >= 0; i--) { // 墨水飛進槽裡
       const q = this.flying[i]; q.k = Math.min(1, q.k + dt * 2.2); const tx = (q.n - 1 - (NEED_INK - 1) / 2) * .62, d = lerp(1, this.D, q.k); q.m.position.set(lerp(q.x, b.position.x + tx, q.k), lerp(q.y, 3.4, q.k) + Math.sin(q.k * Math.PI) * 2.4, -(S.s + d)); q.m.rotation.x += dt * 12;
-      if (q.k >= 1) { q.m.visible = false; this.flying.splice(i, 1); this.shown = q.n; this.jaw = 1; snd('gulp', 'ck'); puff(q.m.position.x, 3.5, q.m.position.z, ['#FF1FB4', '#fff'], { n: 10, v: 3, up: 4 }); this.board.set(q.n >= NEED_INK ? '列印中……' : `洋紅 ${q.n}/${NEED_INK}`, q.n >= NEED_INK ? { fg: '#8CF7DE', bd: '#8CF7DE' } : {}); if (q.n >= NEED_INK) this.print(); }
+      if (q.k >= 1) { q.m.visible = false; this.flying.splice(i, 1); this.shown = q.n; this.jaw = 1; snd('gulp', 'ck'); puff(q.m.position.x, 3.5, q.m.position.z, ['#2F66FF', '#fff'], { n: 10, v: 3, up: 4 }); this.board.set(q.n >= NEED_INK ? '列印中……' : `海軍藍 ${q.n}/${NEED_INK}`, q.n >= NEED_INK ? { fg: '#8CF7DE', bd: '#8CF7DE' } : {}); if (q.n >= NEED_INK) this.print(); }
     }
     this.cells.forEach((c, i) => { const t = i < this.shown ? 1 : .001; c.scale.setScalar(damp(c.scale.x, t, 14, dt)); });
     this.jaw = Math.max(0, this.jaw - dt * 2.4); this.lid.rotation.x = -(Math.abs(Math.sin(this.t * 9)) * .06 + this.jaw * .7 + (this.state === 'print' ? .35 + Math.sin(this.t * 30) * .12 : 0));
@@ -158,13 +158,13 @@ const printer = {
     if (this.state !== 'gone') { // 倒退跑：左右腳輪流跳
       this.D = damp(this.D, this.state === 'print' ? 17 : 23, 2.4, dt); const h = Math.abs(Math.sin(this.t * 7)); b.position.set(Math.sin(this.t * 1.7) * .25, h * .28, -(S.s + this.D)); b.rotation.z = Math.sin(this.t * 7) * .035; b.rotation.x = .02 + h * .02;
     }
-    if (this.state === 'print') { this.pt += dt; this.paper.visible = true; this.paper.scale.z = 1 + this.pt * 7; if (Math.random() < dt * 50) puff((Math.random() - .5) * 5, 2.5, -(S.s + this.D) + 1.5, this.gray ? ['#8D8F98', '#D9DCE2', '#33353E'] : ['#FF1FB4', '#1FB6FF', '#FFE14D', '#33353E'], { v: 4, up: 6, s: .16, l: 1 }); if (this.pt > .9) this.leave(); }
+    if (this.state === 'print') { this.pt += dt; this.paper.visible = true; this.paper.scale.z = 1 + this.pt * 7; if (Math.random() < dt * 50) puff((Math.random() - .5) * 5, 2.5, -(S.s + this.D) + 1.5, this.gray ? ['#8D8F98', '#D9DCE2', '#33353E'] : ['#1F3F9E', '#1FB6FF', '#FFE14D', '#33353E'], { v: 4, up: 6, s: .16, l: 1 }); if (this.pt > .9) this.leave(); }
     if (this.state === 'gone') { this.gt += dt; const k = Math.min(1, this.gt / .8); b.position.set(-9 * ez(k), Math.sin(k * Math.PI) * 2.2 - 4 * k * k, -(S.s + this.D + k * 3)); b.rotation.z = k * 2.4; if (k >= 1) { b.visible = false; this.done = true; } }
     if (!run || this.state !== 'run') return;
     for (const [i, [d, ls]] of PAGES.entries()) { if (f > d - 5 && f < d) { this.paper.visible = true; this.paper.scale.z = .5 + (f - d + 5) / 5; } if (cue('page' + i, d)) { this.paper.visible = false; for (const l of ls) spawn([S.s + this.D - 1.6, 'pp', l]); snd('paper', 'whoosh'); this.jaw = .5; } }
-    if (f < 30) teach([], '', '撿洋紅墨水餵牠，牆上比較多', false);
+    if (f < 30) teach([], '', '撿海軍藍墨水餵牠，牆上比較多', false);
     lastPush(100);
-    if (f > 172) { this.gray = true; this.board.set('改印黑白', { fg: '#D9DCE2', bd: '#8D8F98' }); addFps(-6); pop('洋紅不夠，先印黑白的', 'bad'); bossSay('黑白也很有質感。', 2); this.print(); }
+    if (f > 172) { this.gray = true; this.board.set('改印黑白', { fg: '#D9DCE2', bd: '#8D8F98' }); addFps(-6); pop('海軍藍不夠，先印黑白的', 'bad'); bossSay('黑白也很有質感。', 2); this.print(); }
   },
   print() { // 印出整區的顏色
     if (this.state !== 'run') return; this.state = 'print'; this.pt = 0; snd('print', 'rtx');
@@ -173,7 +173,7 @@ const printer = {
   },
   leave() { // 地上留下一條印好的地毯，印表機卡紙退場
     this.state = 'gone'; this.gt = 0; this.paper.visible = false; this.board.set('缺紙', { fg: '#FFBE2E', bd: '#FFBE2E' }); snd('jam', 'crash');
-    const c = this.gray ? ['#D9DCE2', '#8D8F98', '#D9DCE2', '#5B6068'] : ['#FF1FB4', '#1FB6FF', '#FFE14D', '#33353E'], L = []; for (let i = 0; i < 30; i++) for (let j = 0; j < 3; j++) L.push([1.1, .02, 1.96, (j - 1) * 1.12, 0, -1 - i * 2, c[(i + j) % 4]]);
+    const c = this.gray ? ['#D9DCE2', '#8D8F98', '#D9DCE2', '#5B6068'] : ['#1F3F9E', '#1FB6FF', '#FFE14D', '#33353E'], L = []; for (let i = 0; i < 30; i++) for (let j = 0; j < 3; j++) L.push([1.1, .02, 1.96, (j - 1) * 1.12, 0, -1 - i * 2, c[(i + j) % 4]]);
     const m = mesh(boxes(L), MBfix, false); m.receiveShadow = true; m.position.set(0, .03, -(S.s + 7)); root.add(m); reward(S.s + 16, 2); bossSay('這是第一版吧？', 2);
   },
   onDecimate() { return false; },
